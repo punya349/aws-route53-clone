@@ -24,6 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Toaster } from "@/components/ui/sonner";
 import { authQueryKey, useAuth } from "@/hooks/useAuth";
 import { logout } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -65,6 +66,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Toaster position="top-right" />
       <header className="flex h-12 shrink-0 items-center justify-between bg-[#232f3e] px-4 text-white">
         <div className="flex items-center gap-2 text-sm">
           <RouteIcon className="size-4" />

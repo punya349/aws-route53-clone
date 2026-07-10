@@ -1,4 +1,4 @@
-import type { HostedZone, PaginatedResponse, Record, User } from "@/lib/types";
+import type { HostedZone, PaginatedResponse, Record, User, ZoneType } from "@/lib/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -40,12 +40,76 @@ export function getMe(): Promise<User> {
   return fetchJson<User>("/api/auth/me");
 }
 
-// Minimal typed placeholders — Phase 4/5 extend these with search/pagination
-// params and add the create/update/delete mutations.
-export function getHostedZones(): Promise<PaginatedResponse<HostedZone>> {
-  return fetchJson<PaginatedResponse<HostedZone>>("/api/hosted-zones");
+export interface GetHostedZonesParams {
+  search?: string;
+  page?: number;
+  page_size?: number;
 }
 
-export function getRecords(zoneId: string): Promise<PaginatedResponse<Record>> {
-  return fetchJson<PaginatedResponse<Record>>(`/api/hosted-zones/${zoneId}/records`);
+export function getHostedZones(
+  params: GetHostedZonesParams = {}
+): Promise<PaginatedResponse<HostedZone>> {
+  const query = new URLSearchParams();
+  if (params.search) query.set("search", params.search);
+  if (params.page) query.set("page", String(params.page));
+  if (params.page_size) query.set("page_size", String(params.page_size));
+
+  const qs = query.toString();
+  return fetchJson<PaginatedResponse<HostedZone>>(`/api/hosted-zones${qs ? `?${qs}` : ""}`);
+}
+
+export interface CreateHostedZoneInput {
+  name: string;
+  type: ZoneType;
+  comment?: string | null;
+}
+
+export function createHostedZone(input: CreateHostedZoneInput): Promise<HostedZone> {
+  return fetchJson<HostedZone>("/api/hosted-zones", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export interface UpdateHostedZoneInput {
+  type?: ZoneType;
+  comment?: string | null;
+}
+
+export function updateHostedZone(
+  zoneId: string,
+  input: UpdateHostedZoneInput
+): Promise<HostedZone> {
+  return fetchJson<HostedZone>(`/api/hosted-zones/${zoneId}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteHostedZone(zoneId: string): Promise<void> {
+  return fetchJson<void>(`/api/hosted-zones/${zoneId}`, { method: "DELETE" });
+}
+
+export interface GetRecordsParams {
+  search?: string;
+  type?: string;
+  page?: number;
+  page_size?: number;
+}
+
+// Minimal typed client — Phase 5 extends this with the create/update/delete mutations.
+export function getRecords(
+  zoneId: string,
+  params: GetRecordsParams = {}
+): Promise<PaginatedResponse<Record>> {
+  const query = new URLSearchParams();
+  if (params.search) query.set("search", params.search);
+  if (params.type) query.set("type", params.type);
+  if (params.page) query.set("page", String(params.page));
+  if (params.page_size) query.set("page_size", String(params.page_size));
+
+  const qs = query.toString();
+  return fetchJson<PaginatedResponse<Record>>(
+    `/api/hosted-zones/${zoneId}/records${qs ? `?${qs}` : ""}`
+  );
 }

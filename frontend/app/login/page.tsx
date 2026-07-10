@@ -20,7 +20,7 @@ export default function LoginPage() {
     mutationFn: () => login(email, password),
     onSuccess: (user) => {
       queryClient.setQueryData(authQueryKey, user);
-      router.push("/dashboard");
+      router.push("/hosted-zones");
     },
   });
 

@@ -11,9 +11,7 @@ export default function RootPage() {
 
   useEffect(() => {
     if (isLoading) return;
-    // /hosted-zones lands in Phase 4; redirect authenticated users to
-    // /dashboard until then so this doesn't send them into a 404.
-    router.replace(isAuthenticated ? "/dashboard" : "/login");
+    router.replace(isAuthenticated ? "/hosted-zones" : "/login");
   }, [isLoading, isAuthenticated, router]);
 
   return null;
