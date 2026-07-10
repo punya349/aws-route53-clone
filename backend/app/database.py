@@ -1,10 +1,14 @@
 """Database engine and session configuration."""
+import os
 from pathlib import Path
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DB_PATH = Path(__file__).resolve().parent.parent / "route53.db"
+# DATABASE_PATH lets deployment point SQLite at a mounted persistent disk
+# (e.g. Render's disk mount) instead of the backend/ directory.
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "route53.db"
+DB_PATH = Path(os.getenv("DATABASE_PATH", str(DEFAULT_DB_PATH)))
 SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 engine = create_engine(

@@ -5,6 +5,7 @@ Environment variables (with defaults used when unset):
 - JWT_EXPIRE_MINUTES: token lifetime in minutes (default: "1440", i.e. 24h)
 """
 import os
+import warnings
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Cookie, Depends, HTTPException, status
@@ -15,9 +16,17 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User
 
-JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-secret-change-me")
+_DEV_JWT_SECRET = "dev-secret-change-me"
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", _DEV_JWT_SECRET)
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))
+
+if JWT_SECRET_KEY == _DEV_JWT_SECRET:
+    warnings.warn(
+        "JWT_SECRET_KEY is not set — using an insecure default. "
+        "Set a real JWT_SECRET_KEY env var before deploying.",
+        stacklevel=1,
+    )
 
 COOKIE_NAME = "access_token"
 
