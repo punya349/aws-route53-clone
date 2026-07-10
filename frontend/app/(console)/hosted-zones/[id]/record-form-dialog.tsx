@@ -229,6 +229,9 @@ export function RecordFormDialog({ zone, record, open, onOpenChange }: RecordFor
       toast.success(isEdit ? "Record updated" : "Record created");
       onOpenChange(false);
     },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
   });
 
   function handleClose() {

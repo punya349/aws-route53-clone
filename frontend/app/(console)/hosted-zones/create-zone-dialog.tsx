@@ -49,6 +49,9 @@ export function CreateZoneDialog({ open, onOpenChange }: CreateZoneDialogProps) 
       toast.success("Hosted zone created");
       resetAndClose();
     },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
   });
 
   function resetAndClose() {

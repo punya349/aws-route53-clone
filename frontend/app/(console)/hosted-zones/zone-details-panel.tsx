@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Settings, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getRecords } from "@/lib/api";
 import type { HostedZone } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -15,7 +16,7 @@ interface ZoneDetailsPanelProps {
 }
 
 export function ZoneDetailsPanel({ zone, open, onClose }: ZoneDetailsPanelProps) {
-  const { data } = useQuery({
+  const { data, isLoading: isLoadingNameServers } = useQuery({
     queryKey: ["hosted-zones", zone?.id, "records", { type: "NS" }],
     queryFn: () => getRecords(zone!.id, { type: "NS" }),
     enabled: open && Boolean(zone),
@@ -73,13 +74,21 @@ export function ZoneDetailsPanel({ zone, open, onClose }: ZoneDetailsPanelProps)
 
             <div className="mt-6">
               <h3 className="mb-2 text-sm font-medium text-neutral-700">Name servers</h3>
-              <ul className="flex flex-col gap-1">
-                {nameServers.map((ns) => (
-                  <li key={ns} className="font-mono text-sm text-neutral-900">
-                    {ns}
-                  </li>
-                ))}
-              </ul>
+              {isLoadingNameServers ? (
+                <div className="flex flex-col gap-2">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <Skeleton key={index} className="h-4 w-full" />
+                  ))}
+                </div>
+              ) : (
+                <ul className="flex flex-col gap-1">
+                  {nameServers.map((ns) => (
+                    <li key={ns} className="font-mono text-sm text-neutral-900">
+                      {ns}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </>

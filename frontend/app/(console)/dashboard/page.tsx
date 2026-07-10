@@ -1,8 +1,13 @@
+import { LayoutDashboard } from "lucide-react";
+
+import { ComingSoon } from "@/components/coming-soon";
+
 export default function DashboardPage() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-300 bg-white p-16 text-center">
-      <h1 className="text-lg font-semibold text-neutral-900">Dashboard</h1>
-      <p className="text-sm text-neutral-500">Coming soon.</p>
-    </div>
+    <ComingSoon
+      icon={LayoutDashboard}
+      title="Dashboard"
+      description="Route 53's dashboard gives you an at-a-glance view of your hosted zones, health checks, and any active DNS issues across your AWS account."
+    />
   );
 }

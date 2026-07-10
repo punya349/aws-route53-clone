@@ -105,6 +105,9 @@ export default function HostedZoneDetailPage() {
   } = useQuery({
     queryKey: ["hosted-zones", zoneId],
     queryFn: () => getHostedZone(zoneId),
+    // A missing/not-owned zone 404s deterministically — retrying just delays
+    // showing the "not found" state.
+    retry: false,
   });
 
   const { data, isLoading, isPlaceholderData } = useQuery({
@@ -122,6 +125,7 @@ export default function HostedZoneDetailPage() {
         page_size: PAGE_SIZE,
       }),
     placeholderData: keepPreviousData,
+    retry: false,
   });
 
   const records = data?.items ?? [];

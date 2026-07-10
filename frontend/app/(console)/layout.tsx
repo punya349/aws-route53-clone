@@ -116,7 +116,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
           </nav>
         </aside>
 
-        <main className="flex-1 bg-[#f2f3f3] p-6">{children}</main>
+        <main className="min-w-0 flex-1 bg-[#f2f3f3] p-6">{children}</main>
       </div>
     </div>
   );
