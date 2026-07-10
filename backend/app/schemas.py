@@ -4,12 +4,22 @@ from datetime import datetime
 from ipaddress import IPv4Address, IPv6Address
 from typing import Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 ZoneType = Literal["public", "private"]
 RecordType = Literal["A", "AAAA", "CNAME", "TXT", "MX", "NS", "PTR", "SRV", "CAA"]
 
 _CAA_VALUE_RE = re.compile(r'^\d+\s+(issue|issuewild|iodef)\s+"[^"]*"$')
+
+
+def normalize_dns_name(name: str) -> str:
+    """Ensure a DNS name ends with a trailing dot (fully-qualified form).
+
+    Enforced server-side (not just in the frontend form) so a client bug or a
+    direct API call can't leave a relative-looking name in the DB.
+    """
+    name = name.strip()
+    return name if name.endswith(".") else f"{name}."
 
 
 def validate_record_type_fields(
@@ -75,6 +85,11 @@ class RecordCreate(BaseModel):
     weight: int | None = None
     port: int | None = None
 
+    @field_validator("name")
+    @classmethod
+    def _normalize_name(cls, value: str) -> str:
+        return normalize_dns_name(value)
+
     @model_validator(mode="after")
     def _validate_type_fields(self) -> "RecordCreate":
         validate_record_type_fields(self.type, self.value, self.priority, self.weight, self.port)
@@ -89,6 +104,11 @@ class RecordUpdate(BaseModel):
     priority: int | None = None
     weight: int | None = None
     port: int | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _normalize_name(cls, value: str | None) -> str | None:
+        return normalize_dns_name(value) if value is not None else None
 
 
 class RecordOut(BaseModel):

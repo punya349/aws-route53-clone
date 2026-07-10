@@ -1,14 +1,22 @@
 """Hosted zones routes."""
+import json
 import random
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.database import get_db
 from app.models import HostedZone, Record, User
-from app.schemas import HostedZoneCreate, HostedZoneOut, HostedZoneUpdate, PaginatedResponse
+from app.schemas import (
+    HostedZoneCreate,
+    HostedZoneOut,
+    HostedZoneUpdate,
+    PaginatedResponse,
+    RecordOut,
+)
 from app.utils import generate_record_id, generate_zone_id
 
 router = APIRouter(prefix="/hosted-zones", tags=["hosted-zones"])
@@ -163,3 +171,84 @@ def delete_zone(
     zone = get_owned_zone(db, zone_id, current_user)
     db.delete(zone)
     db.commit()
+
+
+def _format_soa_record(record: Record) -> str:
+    primary_ns, hostmaster, serial, refresh, retry, expire, minimum = record.value.split()
+    return (
+        f"{record.name}\t{record.ttl}\tIN\tSOA\t{primary_ns} {hostmaster} (\n"
+        f"\t\t\t\t\t{serial}\t; serial\n"
+        f"\t\t\t\t\t{refresh}\t; refresh\n"
+        f"\t\t\t\t\t{retry}\t; retry\n"
+        f"\t\t\t\t\t{expire}\t; expire\n"
+        f"\t\t\t\t\t{minimum} )\t; minimum"
+    )
+
+
+def _format_ns_lines(record: Record) -> list[str]:
+    # The auto-created apex NS record stores all 4 nameservers newline-joined
+    # in one row; a delegation NS record a user creates has just one. Either
+    # way, BIND syntax wants one "NS <value>" line per nameserver.
+    nameservers = [ns for ns in record.value.split("\n") if ns]
+    return [f"{record.name}\t{record.ttl}\tIN\tNS\t{ns}" for ns in nameservers]
+
+
+def _format_record_value(record: Record) -> str:
+    if record.type == "MX":
+        return f"{record.priority} {record.value}"
+    if record.type == "SRV":
+        return f"{record.priority} {record.weight} {record.port} {record.value}"
+    if record.type == "TXT":
+        # TXT values are DNS character-strings and must be quoted in zone
+        # file syntax, or a value containing spaces parses as multiple fields.
+        return '"{}"'.format(record.value.replace('"', '\\"'))
+    # CAA's value is already stored pre-composed as `<flag> <tag> "<value>"`
+    # by the record form, which is exactly BIND's own CAA syntax.
+    return record.value
+
+
+def _format_bind_zone(zone: HostedZone, records: list[Record]) -> str:
+    soa_records = [r for r in records if r.type == "SOA"]
+    ns_records = sorted((r for r in records if r.type == "NS"), key=lambda r: r.name)
+    other_records = sorted(
+        (r for r in records if r.type not in ("SOA", "NS")),
+        key=lambda r: (r.name, r.type, r.value),
+    )
+
+    lines = [f"$ORIGIN {zone.name}", "$TTL 300", ""]
+    lines.extend(_format_soa_record(r) for r in soa_records)
+    for r in ns_records:
+        lines.extend(_format_ns_lines(r))
+    lines.extend(f"{r.name}\t{r.ttl}\tIN\t{r.type}\t{_format_record_value(r)}" for r in other_records)
+
+    return "\n".join(lines) + "\n"
+
+
+@router.get("/{zone_id}/export")
+def export_zone(
+    zone_id: str,
+    format: Literal["bind", "json"] = Query(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    zone = get_owned_zone(db, zone_id, current_user)
+    records = db.query(Record).filter(Record.zone_id == zone.id).all()
+    filename_stem = zone.name.rstrip(".")
+
+    if format == "bind":
+        content = _format_bind_zone(zone, records)
+        return Response(
+            content=content,
+            media_type="text/plain",
+            headers={"Content-Disposition": f'attachment; filename="{filename_stem}.zone"'},
+        )
+
+    payload = {
+        "zone": _to_zone_out(db, zone).model_dump(mode="json"),
+        "records": [RecordOut.model_validate(r).model_dump(mode="json") for r in records],
+    }
+    return Response(
+        content=json.dumps(payload, indent=2),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{filename_stem}.json"'},
+    )
