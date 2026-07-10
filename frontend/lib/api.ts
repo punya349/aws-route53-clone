@@ -1,4 +1,4 @@
-import type { HostedZone, PaginatedResponse, Record, User, ZoneType } from "@/lib/types";
+import type { HostedZone, PaginatedResponse, Record, RecordType, User, ZoneType } from "@/lib/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -90,6 +90,10 @@ export function deleteHostedZone(zoneId: string): Promise<void> {
   return fetchJson<void>(`/api/hosted-zones/${zoneId}`, { method: "DELETE" });
 }
 
+export function getHostedZone(zoneId: string): Promise<HostedZone> {
+  return fetchJson<HostedZone>(`/api/hosted-zones/${zoneId}`);
+}
+
 export interface GetRecordsParams {
   search?: string;
   type?: string;
@@ -97,7 +101,6 @@ export interface GetRecordsParams {
   page_size?: number;
 }
 
-// Minimal typed client — Phase 5 extends this with the create/update/delete mutations.
 export function getRecords(
   zoneId: string,
   params: GetRecordsParams = {}
@@ -112,4 +115,45 @@ export function getRecords(
   return fetchJson<PaginatedResponse<Record>>(
     `/api/hosted-zones/${zoneId}/records${qs ? `?${qs}` : ""}`
   );
+}
+
+export interface CreateRecordInput {
+  name: string;
+  type: RecordType;
+  ttl: number;
+  value: string;
+  priority?: number | null;
+  weight?: number | null;
+  port?: number | null;
+}
+
+export function createRecord(zoneId: string, input: CreateRecordInput): Promise<Record> {
+  return fetchJson<Record>(`/api/hosted-zones/${zoneId}/records`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export interface UpdateRecordInput {
+  name?: string;
+  ttl?: number;
+  value?: string;
+  priority?: number | null;
+  weight?: number | null;
+  port?: number | null;
+}
+
+export function updateRecord(
+  zoneId: string,
+  recordId: string,
+  input: UpdateRecordInput
+): Promise<Record> {
+  return fetchJson<Record>(`/api/hosted-zones/${zoneId}/records/${recordId}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteRecord(zoneId: string, recordId: string): Promise<void> {
+  return fetchJson<void>(`/api/hosted-zones/${zoneId}/records/${recordId}`, { method: "DELETE" });
 }

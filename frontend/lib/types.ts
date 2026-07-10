@@ -28,7 +28,9 @@ export interface Record {
   id: string;
   zone_id: string;
   name: string;
-  type: RecordType;
+  // SOA is auto-created per zone and returned by the API, but isn't one of
+  // the 9 user-creatable types accepted by POST/PATCH (see RecordType).
+  type: RecordType | "SOA";
   ttl: number;
   value: string;
   priority: number | null;
