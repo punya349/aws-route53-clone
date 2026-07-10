@@ -1,21 +1,20 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { checkHealth } from "@/lib/api";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function Home() {
-  const { data, isError } = useQuery({
-    queryKey: ["health"],
-    queryFn: checkHealth,
-  });
+import { useAuth } from "@/hooks/useAuth";
 
-  const connected = data?.status === "ok";
+export default function RootPage() {
+  const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
 
-  return (
-    <div className="flex flex-1 items-center justify-center">
-      <p className="text-lg font-medium">
-        Backend: {isError ? "unreachable" : connected ? "connected" : "checking..."}
-      </p>
-    </div>
-  );
+  useEffect(() => {
+    if (isLoading) return;
+    // /hosted-zones lands in Phase 4; redirect authenticated users to
+    // /dashboard until then so this doesn't send them into a 404.
+    router.replace(isAuthenticated ? "/dashboard" : "/login");
+  }, [isLoading, isAuthenticated, router]);
+
+  return null;
 }
