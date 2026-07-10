@@ -4,9 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Plus, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -25,9 +33,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { getHostedZone, getRecords } from "@/lib/api";
+import { exportHostedZone, getHostedZone, getRecords, type ExportFormat } from "@/lib/api";
 import type { Record as DnsRecord, RecordType } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, downloadBlob } from "@/lib/utils";
 
 import { DeleteRecordDialog } from "./delete-record-dialog";
 import { RecordFormDialog } from "./record-form-dialog";
@@ -110,7 +118,7 @@ export default function HostedZoneDetailPage() {
     retry: false,
   });
 
-  const { data, isLoading, isPlaceholderData } = useQuery({
+  const { data, isLoading, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: [
       "hosted-zones",
       zoneId,
@@ -153,6 +161,17 @@ export default function HostedZoneDetailPage() {
     if (selectedRecord) {
       setFormRecord(selectedRecord);
       setFormOpen(true);
+    }
+  }
+
+  async function handleExport(format: ExportFormat) {
+    if (!zone) return;
+    try {
+      const blob = await exportHostedZone(zone.id, format);
+      const stem = zone.name.replace(/\.$/, "");
+      downloadBlob(blob, `${stem}.${format === "bind" ? "zone" : "json"}`);
+    } catch (error) {
+      toast.error((error as Error).message);
     }
   }
 
@@ -213,6 +232,30 @@ export default function HostedZoneDetailPage() {
           </Button>
           <Button variant="outline" disabled={!selectedRecordId} onClick={openEditForm}>
             Edit
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              <Download className="size-4" />
+              Export
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => handleExport("bind")}>
+                  Export as BIND file
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport("json")}>
+                  Export as JSON
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => refetch()}
+            aria-label="Refresh records"
+          >
+            <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
           </Button>
           <Button onClick={openCreateForm}>
             <Plus className="size-4" />

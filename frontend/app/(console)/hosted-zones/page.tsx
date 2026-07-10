@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,7 +90,7 @@ export default function HostedZonesPage() {
     setDetailsOpen(false);
   }
 
-  const { data, isLoading, isPlaceholderData } = useQuery({
+  const { data, isLoading, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: ["hosted-zones", { search: debouncedSearch, page, pageSize: PAGE_SIZE }],
     queryFn: () => getHostedZones({ search: debouncedSearch, page, page_size: PAGE_SIZE }),
     placeholderData: keepPreviousData,
@@ -116,6 +116,14 @@ export default function HostedZonesPage() {
 
   return (
     <div>
+      <nav className="mb-1 flex items-center gap-1.5 text-sm text-neutral-500">
+        <Link href="/hosted-zones" className="hover:text-neutral-700 hover:underline">
+          Route 53
+        </Link>
+        <ChevronRight className="size-3.5" />
+        <span className="text-neutral-700">Hosted zones</span>
+      </nav>
+
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-neutral-900">
           Hosted zones {!isLoading && `(${total})`}
@@ -135,6 +143,14 @@ export default function HostedZonesPage() {
           )}
           <Button variant="outline" disabled={!selectedZoneId} onClick={() => setEditOpen(true)}>
             Edit
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => refetch()}
+            aria-label="Refresh hosted zones"
+          >
+            <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
           </Button>
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />

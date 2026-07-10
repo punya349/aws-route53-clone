@@ -94,6 +94,23 @@ export function getHostedZone(zoneId: string): Promise<HostedZone> {
   return fetchJson<HostedZone>(`/api/hosted-zones/${zoneId}`);
 }
 
+export type ExportFormat = "bind" | "json";
+
+// Returns the raw response body — export content isn't JSON-enveloped like
+// the rest of the API, so this bypasses fetchJson's res.json() parsing.
+export async function exportHostedZone(zoneId: string, format: ExportFormat): Promise<Blob> {
+  const res = await fetch(`${API_BASE_URL}/api/hosted-zones/${zoneId}/export?format=${format}`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.detail ?? `Request failed: ${res.status}`);
+  }
+
+  return res.blob();
+}
+
 export interface GetRecordsParams {
   search?: string;
   type?: string;
