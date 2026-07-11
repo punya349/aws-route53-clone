@@ -3,6 +3,12 @@
 Environment variables (with defaults used when unset):
 - JWT_SECRET_KEY: secret used to sign tokens (default: "dev-secret-change-me")
 - JWT_EXPIRE_MINUTES: token lifetime in minutes (default: "1440", i.e. 24h)
+- ENVIRONMENT: "development" (default) or "production" — controls the
+  access_token cookie's SameSite/Secure attributes (see COOKIE_SAMESITE /
+  COOKIE_SECURE below). Set to "production" when the frontend and backend
+  are deployed on different domains (e.g. Vercel + Render), since browsers
+  only send SameSite=None cookies cross-site, and SameSite=None requires
+  Secure (HTTPS-only).
 """
 import os
 import warnings
@@ -27,6 +33,14 @@ if JWT_SECRET_KEY == _DEV_JWT_SECRET:
         "Set a real JWT_SECRET_KEY env var before deploying.",
         stacklevel=1,
     )
+
+ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
+# Local dev: frontend and backend share localhost, so SameSite=Lax works
+# and Secure=False is required (plain http://). Production: frontend and
+# backend are on different domains, so the cookie must be SameSite=None,
+# which browsers only honor alongside Secure (HTTPS-only).
+COOKIE_SAMESITE = "none" if ENVIRONMENT == "production" else "lax"
+COOKIE_SECURE = ENVIRONMENT == "production"
 
 COOKIE_NAME = "access_token"
 

@@ -199,6 +199,9 @@ Render were chosen. Steps to deploy it yourself are below.
 6. Set environment variables on the service:
    - `JWT_SECRET_KEY` — a long random string
    - `DATABASE_PATH` — `/var/data/route53.db` (matching the disk mount path)
+   - `ENVIRONMENT` — `production` (required: the frontend and backend are
+     on different domains, so the session cookie must be
+     `SameSite=None; Secure`, which this flag turns on — see `DECISIONS.md`)
    - `CORS_ORIGINS` — the Vercel URL from the next section (add it after
      step 2 below, then redeploy)
 7. Deploy. Once live, run the seed script once against the deployed DB —
