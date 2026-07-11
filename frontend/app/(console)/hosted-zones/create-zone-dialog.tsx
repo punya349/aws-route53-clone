@@ -79,8 +79,8 @@ export function CreateZoneDialog({ open, onOpenChange }: CreateZoneDialogProps) 
         <DialogHeader>
           <DialogTitle>Create hosted zone</DialogTitle>
           <DialogDescription>
-            A hosted zone is a container for the records that define how you route traffic for a
-            domain.
+            A hosted zone is a container that holds information about how you want to route
+            traffic for a domain, such as example.com, and its subdomains.
           </DialogDescription>
         </DialogHeader>
 
@@ -97,6 +97,9 @@ export function CreateZoneDialog({ open, onOpenChange }: CreateZoneDialogProps) 
               aria-invalid={Boolean(nameError)}
             />
             <p className="text-xs text-muted-foreground">
+              This is the name of the domain that you want to route traffic for.
+            </p>
+            <p className="text-xs text-muted-foreground">
               A trailing dot is added automatically — &quot;example.com&quot; is submitted as
               &quot;example.com.&quot;
             </p>
@@ -109,6 +112,11 @@ export function CreateZoneDialog({ open, onOpenChange }: CreateZoneDialogProps) 
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Type</label>
+            <p className="text-xs text-muted-foreground">
+              Public zones are used for internet-facing DNS. Private zones would typically
+              associate with a VPC — this clone stores the type but does not implement
+              VPC-scoped resolution behavior.
+            </p>
             <Select value={type} onValueChange={(value) => setType(value as ZoneType)}>
               <SelectTrigger className="w-full">
                 <SelectValue />
