@@ -161,19 +161,19 @@ running — this table is intentionally just a map, not a duplicate spec.
   parenthesized SOA block, correct per-type value formatting, NS split one
   nameserver per line, TXT quoting, SOA-then-NS-then-alphabetical ordering)
   and as JSON (zone + all records, suitable for backup/re-import).
+- **Zone import** from a BIND zone file — parses `$ORIGIN`/`$TTL` and each
+  resource record, validates every record through the same per-type
+  Pydantic rules as manual record creation, skips NS/SOA (the zone already
+  has its own), and reports a `created`/`skipped`/`errors` summary so one
+  bad line doesn't fail the whole import.
+- **Dark mode** — a class-based Tailwind theme toggle, persisted across
+  sessions with `prefers-color-scheme` as the first-load default.
 
 **Deliberately not done**, given the assignment's time budget:
-- **Dark mode** — a Tailwind theming pass with comparatively low signal
-  next to DNS-domain features like export; deferred in favor of finishing
-  export correctly.
 - **Keyboard shortcuts / bulk operations** — real Route53 supports neither
   particularly deeply on the hosted-zones/records screens this clone
   covers, so they weren't prioritized over CRUD correctness and validation
   fidelity.
-- **Sortable table columns** — noted as a deliberately deprioritized
-  fidelity item (see `DECISIONS.md`) in favor of the core UI patterns
-  (breadcrumbs, the non-modal zone details panel, per-type dynamic record
-  forms).
 
 ## Known limitations
 

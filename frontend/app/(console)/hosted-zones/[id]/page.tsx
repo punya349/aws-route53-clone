@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Download, Plus, RefreshCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Plus, RefreshCw, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ import type { Record as DnsRecord, RecordType } from "@/lib/types";
 import { cn, downloadBlob } from "@/lib/utils";
 
 import { DeleteRecordDialog } from "./delete-record-dialog";
+import { ImportZoneDialog } from "./import-zone-dialog";
 import { RecordFormDialog } from "./record-form-dialog";
 
 const PAGE_SIZE = 10;
@@ -96,6 +97,7 @@ export default function HostedZoneDetailPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [formRecord, setFormRecord] = useState<DnsRecord | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const debouncedSearch = useDebouncedValue(search, 300);
 
@@ -257,6 +259,10 @@ export default function HostedZoneDetailPage() {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Upload className="size-4" />
+            Import
+          </Button>
           <Button
             variant="outline"
             size="icon"
@@ -441,6 +447,7 @@ export default function HostedZoneDetailPage() {
         onOpenChange={setDeleteOpen}
         onDeleted={() => setSelectedRecordId(null)}
       />
+      <ImportZoneDialog zone={zone} open={importOpen} onOpenChange={setImportOpen} />
     </div>
   );
 }

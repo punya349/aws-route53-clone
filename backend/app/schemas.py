@@ -127,6 +127,17 @@ class RecordOut(BaseModel):
     updated_at: datetime
 
 
+class ImportLineError(BaseModel):
+    line: int
+    reason: str
+
+
+class ImportSummary(BaseModel):
+    created: int
+    skipped: int
+    errors: list[ImportLineError]
+
+
 T = TypeVar("T")
 
 

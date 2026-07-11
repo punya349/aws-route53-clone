@@ -46,3 +46,14 @@ export interface PaginatedResponse<T> {
   page: number;
   page_size: number;
 }
+
+export interface ImportLineError {
+  line: number;
+  reason: string;
+}
+
+export interface ImportSummary {
+  created: number;
+  skipped: number;
+  errors: ImportLineError[];
+}

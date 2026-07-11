@@ -1,4 +1,12 @@
-import type { HostedZone, PaginatedResponse, Record, RecordType, User, ZoneType } from "@/lib/types";
+import type {
+  HostedZone,
+  ImportSummary,
+  PaginatedResponse,
+  Record,
+  RecordType,
+  User,
+  ZoneType,
+} from "@/lib/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -109,6 +117,27 @@ export async function exportHostedZone(zoneId: string, format: ExportFormat): Pr
   }
 
   return res.blob();
+}
+
+// Multipart upload — must not set a JSON Content-Type header (the browser
+// sets the correct multipart boundary automatically for FormData), so this
+// bypasses fetchJson too.
+export async function importHostedZone(zoneId: string, file: File): Promise<ImportSummary> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(`${API_BASE_URL}/api/hosted-zones/${zoneId}/import`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.detail ?? `Request failed: ${res.status}`);
+  }
+
+  return res.json() as Promise<ImportSummary>;
 }
 
 export interface GetRecordsParams {
