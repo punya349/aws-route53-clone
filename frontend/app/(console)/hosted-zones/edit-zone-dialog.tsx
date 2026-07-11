@@ -79,7 +79,7 @@ export function EditZoneDialog({ zone, open, onOpenChange }: EditZoneDialogProps
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="edit-zone-name" className="text-sm font-medium text-neutral-700">
+            <label htmlFor="edit-zone-name" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Domain name
             </label>
             <Input id="edit-zone-name" value={zone.name} disabled />
@@ -87,7 +87,7 @@ export function EditZoneDialog({ zone, open, onOpenChange }: EditZoneDialogProps
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-neutral-700">Type</label>
+            <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Type</label>
             <Select value={type} onValueChange={(value) => setType(value as ZoneType)}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -100,7 +100,7 @@ export function EditZoneDialog({ zone, open, onOpenChange }: EditZoneDialogProps
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="edit-zone-comment" className="text-sm font-medium text-neutral-700">
+            <label htmlFor="edit-zone-comment" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Comment <span className="font-normal text-muted-foreground">(optional)</span>
             </label>
             <Textarea

@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { authQueryKey, useAuth } from "@/hooks/useAuth";
 import { logout } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -58,7 +59,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f2f3f3] text-sm text-neutral-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#f2f3f3] text-sm text-neutral-500 dark:bg-neutral-950 dark:text-neutral-400">
         Loading...
       </div>
     );
@@ -74,26 +75,30 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
           {/* breadcrumb placeholder — populated in Phase 4/5 */}
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2 rounded-md px-2 py-1 text-sm text-neutral-200 outline-none hover:bg-white/10">
-            <UserRound className="size-4" />
-            {user?.email}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}>
-                <LogOut className="size-4" />
-                Logout
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-2 rounded-md px-2 py-1 text-sm text-neutral-200 outline-none hover:bg-white/10">
+              <UserRound className="size-4" />
+              {user?.email}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="size-4" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </header>
 
       <div className="flex flex-1">
-        <aside className="w-60 shrink-0 border-r border-neutral-200 bg-white py-4">
+        <aside className="w-60 shrink-0 border-r border-neutral-200 bg-white py-4 dark:border-[#1a2530] dark:bg-[#232f3e]">
           <nav className="flex flex-col gap-0.5 px-2">
             {NAV_ITEMS.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -104,8 +109,8 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
                   className={cn(
                     "flex items-center gap-2.5 rounded-r-md border-l-2 px-2.5 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "border-[#ff9900] bg-neutral-100 text-[#232f3e]"
-                      : "border-transparent text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
+                      ? "border-[#ff9900] bg-neutral-100 text-[#232f3e] dark:bg-white/10 dark:text-white"
+                      : "border-transparent text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-white/5 dark:hover:text-white"
                   )}
                 >
                   <item.icon className="size-4" />
@@ -116,7 +121,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1 bg-[#f2f3f3] p-6">{children}</main>
+        <main className="min-w-0 flex-1 bg-[#f2f3f3] p-6 dark:bg-neutral-950">{children}</main>
       </div>
     </div>
   );

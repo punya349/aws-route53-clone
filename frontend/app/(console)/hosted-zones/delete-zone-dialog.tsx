@@ -73,7 +73,7 @@ export function DeleteZoneDialog({ zone, open, onOpenChange, onDeleted }: Delete
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="confirm-zone-name" className="text-sm font-medium text-neutral-700">
+            <label htmlFor="confirm-zone-name" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Type <span className="font-mono">{zone.name}</span> to confirm
             </label>
             <Input

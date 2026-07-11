@@ -86,7 +86,7 @@ export function CreateZoneDialog({ open, onOpenChange }: CreateZoneDialogProps) 
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="zone-name" className="text-sm font-medium text-neutral-700">
+            <label htmlFor="zone-name" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Domain name
             </label>
             <Input
@@ -108,7 +108,7 @@ export function CreateZoneDialog({ open, onOpenChange }: CreateZoneDialogProps) 
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-neutral-700">Type</label>
+            <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Type</label>
             <Select value={type} onValueChange={(value) => setType(value as ZoneType)}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -121,7 +121,7 @@ export function CreateZoneDialog({ open, onOpenChange }: CreateZoneDialogProps) 
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="zone-comment" className="text-sm font-medium text-neutral-700">
+            <label htmlFor="zone-comment" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Comment <span className="font-normal text-muted-foreground">(optional)</span>
             </label>
             <Textarea

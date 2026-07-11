@@ -186,11 +186,11 @@ export default function HostedZoneDetailPage() {
 
   if (isZoneError || !zone) {
     return (
-      <div className="rounded-lg border border-neutral-200 bg-white p-12 text-center">
-        <p className="font-medium text-neutral-700">Hosted zone not found</p>
+      <div className="rounded-lg border border-neutral-200 bg-white p-12 text-center dark:border-neutral-800 dark:bg-neutral-900">
+        <p className="font-medium text-neutral-700 dark:text-neutral-200">Hosted zone not found</p>
         <Link
           href="/hosted-zones"
-          className="mt-2 inline-block text-sm text-[#0972d3] hover:underline"
+          className="mt-2 inline-block text-sm text-[#0972d3] hover:underline dark:text-sky-400"
         >
           Back to hosted zones
         </Link>
@@ -200,27 +200,35 @@ export default function HostedZoneDetailPage() {
 
   return (
     <div>
-      <nav className="mb-1 flex items-center gap-1.5 text-sm text-neutral-500">
-        <Link href="/hosted-zones" className="hover:text-neutral-700 hover:underline">
+      <nav className="mb-1 flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+        <Link
+          href="/hosted-zones"
+          className="hover:text-neutral-700 hover:underline dark:hover:text-neutral-200"
+        >
           Route 53
         </Link>
         <ChevronRight className="size-3.5" />
-        <Link href="/hosted-zones" className="hover:text-neutral-700 hover:underline">
+        <Link
+          href="/hosted-zones"
+          className="hover:text-neutral-700 hover:underline dark:hover:text-neutral-200"
+        >
           Hosted zones
         </Link>
         <ChevronRight className="size-3.5" />
-        <span className="text-neutral-700">{zone.name}</span>
+        <span className="text-neutral-700 dark:text-neutral-200">{zone.name}</span>
       </nav>
 
       <div className="mb-4 flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold text-neutral-900">{zone.name}</h1>
-            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-700">
+            <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50">
+              {zone.name}
+            </h1>
+            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
               {zone.type === "public" ? "Public" : "Private"}
             </span>
           </div>
-          <p className="mt-1 font-mono text-xs text-neutral-500">{zone.id}</p>
+          <p className="mt-1 font-mono text-xs text-neutral-500 dark:text-neutral-400">{zone.id}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -264,8 +272,8 @@ export default function HostedZoneDetailPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-neutral-200 bg-white">
-        <div className="flex items-center gap-2 border-b border-neutral-200 p-4">
+      <div className="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="flex items-center gap-2 border-b border-neutral-200 p-4 dark:border-neutral-800">
           <Input
             placeholder="Filter records by name"
             value={search}
@@ -324,15 +332,19 @@ export default function HostedZoneDetailPage() {
                   <TableCell colSpan={5} className="h-64 text-center">
                     {debouncedSearch || typeFilter !== "all" ? (
                       <div className="flex flex-col items-center gap-1 py-8">
-                        <p className="font-medium text-neutral-700">No records match your search</p>
-                        <p className="text-sm text-neutral-500">
+                        <p className="font-medium text-neutral-700 dark:text-neutral-200">
+                          No records match your search
+                        </p>
+                        <p className="text-sm text-neutral-500 dark:text-neutral-400">
                           Try a different name or type filter.
                         </p>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center gap-3 py-8">
-                        <p className="font-medium text-neutral-700">No records yet</p>
-                        <p className="text-sm text-neutral-500">
+                        <p className="font-medium text-neutral-700 dark:text-neutral-200">
+                          No records yet
+                        </p>
+                        <p className="text-sm text-neutral-500 dark:text-neutral-400">
                           Create a record to start routing traffic for this zone.
                         </p>
                         <Button onClick={openCreateForm}>
@@ -358,19 +370,21 @@ export default function HostedZoneDetailPage() {
                         label={`Select ${record.name}`}
                       />
                     </TableCell>
-                    <TableCell className="font-medium text-neutral-900">{record.name}</TableCell>
+                    <TableCell className="font-medium text-neutral-900 dark:text-neutral-100">
+                      {record.name}
+                    </TableCell>
                     <TableCell>
                       <span className="inline-flex items-center gap-1.5">
                         {record.type}
                         {(record.type === "NS" || record.type === "SOA") && (
-                          <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-500">
+                          <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
                             System
                           </span>
                         )}
                       </span>
                     </TableCell>
                     <TableCell>{record.ttl}</TableCell>
-                    <TableCell className="max-w-md truncate font-mono text-xs text-neutral-600">
+                    <TableCell className="max-w-md truncate font-mono text-xs text-neutral-600 dark:text-neutral-400">
                       {formatRoutingValue(record)}
                     </TableCell>
                   </TableRow>
@@ -381,7 +395,7 @@ export default function HostedZoneDetailPage() {
         </div>
 
         {!isLoading && records.length > 0 && (
-          <div className="flex items-center justify-between border-t border-neutral-200 px-4 py-3 text-sm text-neutral-600">
+          <div className="flex items-center justify-between border-t border-neutral-200 px-4 py-3 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
             <span>
               {rangeStart}-{rangeEnd} of {total}
             </span>

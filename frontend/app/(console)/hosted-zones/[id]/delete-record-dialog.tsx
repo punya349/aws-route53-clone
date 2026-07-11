@@ -72,7 +72,7 @@ export function DeleteRecordDialog({
         </DialogHeader>
 
         {isLastOfType && (
-          <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
             <p>
               This is the last {record.type} record in this hosted zone. Deleting it may not match

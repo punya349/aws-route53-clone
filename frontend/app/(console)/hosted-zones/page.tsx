@@ -116,16 +116,19 @@ export default function HostedZonesPage() {
 
   return (
     <div>
-      <nav className="mb-1 flex items-center gap-1.5 text-sm text-neutral-500">
-        <Link href="/hosted-zones" className="hover:text-neutral-700 hover:underline">
+      <nav className="mb-1 flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+        <Link
+          href="/hosted-zones"
+          className="hover:text-neutral-700 hover:underline dark:hover:text-neutral-200"
+        >
           Route 53
         </Link>
         <ChevronRight className="size-3.5" />
-        <span className="text-neutral-700">Hosted zones</span>
+        <span className="text-neutral-700 dark:text-neutral-200">Hosted zones</span>
       </nav>
 
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-neutral-900">
+        <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50">
           Hosted zones {!isLoading && `(${total})`}
         </h1>
         <div className="flex items-center gap-2">
@@ -159,8 +162,8 @@ export default function HostedZonesPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-neutral-200 bg-white">
-        <div className="border-b border-neutral-200 p-4">
+      <div className="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="border-b border-neutral-200 p-4 dark:border-neutral-800">
           <Input
             placeholder="Filter hosted zones by name"
             value={search}
@@ -214,15 +217,19 @@ export default function HostedZonesPage() {
                   <TableCell colSpan={7} className="h-64 text-center">
                     {debouncedSearch ? (
                       <div className="flex flex-col items-center gap-1 py-8">
-                        <p className="font-medium text-neutral-700">
+                        <p className="font-medium text-neutral-700 dark:text-neutral-200">
                           No hosted zones match your search
                         </p>
-                        <p className="text-sm text-neutral-500">Try a different domain name.</p>
+                        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                          Try a different domain name.
+                        </p>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center gap-3 py-8">
-                        <p className="font-medium text-neutral-700">No hosted zones yet</p>
-                        <p className="text-sm text-neutral-500">
+                        <p className="font-medium text-neutral-700 dark:text-neutral-200">
+                          No hosted zones yet
+                        </p>
+                        <p className="text-sm text-neutral-500 dark:text-neutral-400">
                           Create a hosted zone to start managing DNS records.
                         </p>
                         <Button onClick={() => setCreateOpen(true)}>
@@ -252,7 +259,7 @@ export default function HostedZonesPage() {
                       <Link
                         href={`/hosted-zones/${zone.id}`}
                         onClick={(event) => event.stopPropagation()}
-                        className="font-medium text-[#0972d3] hover:underline"
+                        className="font-medium text-[#0972d3] hover:underline dark:text-sky-400"
                       >
                         {zone.name}
                       </Link>
@@ -260,8 +267,10 @@ export default function HostedZonesPage() {
                     <TableCell>{zone.type === "public" ? "Public" : "Private"}</TableCell>
                     <TableCell>{formatDate(zone.created_at)}</TableCell>
                     <TableCell>{zone.record_count}</TableCell>
-                    <TableCell className="font-mono text-xs text-neutral-500">{zone.id}</TableCell>
-                    <TableCell className="max-w-xs truncate text-neutral-500">
+                    <TableCell className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                      {zone.id}
+                    </TableCell>
+                    <TableCell className="max-w-xs truncate text-neutral-500 dark:text-neutral-400">
                       {zone.comment || "—"}
                     </TableCell>
                   </TableRow>
@@ -272,7 +281,7 @@ export default function HostedZonesPage() {
         </div>
 
         {!isLoading && zones.length > 0 && (
-          <div className="flex items-center justify-between border-t border-neutral-200 px-4 py-3 text-sm text-neutral-600">
+          <div className="flex items-center justify-between border-t border-neutral-200 px-4 py-3 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
             <span>
               {rangeStart}-{rangeEnd} of {total}
             </span>
