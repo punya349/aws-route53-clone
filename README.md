@@ -8,6 +8,15 @@ nothing actually resolves on the public internet) — the goal is to
 faithfully reproduce the console UI and a correct, persistent data model
 behind it, not to run a real nameserver.
 
+## Live demo
+
+- **App:** https://aws-route53-clone-mu.vercel.app
+- **API docs (Swagger):** https://aws-route53-clone-7hue.onrender.com/docs
+- **Demo credentials:** `demo@route53.dev` / `Demo@1234`
+
+The backend is on Render's free tier and sleeps after inactivity — the
+first request can take ~50 seconds while it spins back up.
+
 ## Tech stack
 
 - **Frontend:** Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui + TanStack Query
@@ -180,11 +189,16 @@ running — this table is intentionally just a map, not a duplicate spec.
   scope for a mocked auth system.
 - **Free-tier deploys sleep.** On Render's free tier, the backend spins
   down after inactivity, so the first request after idling can be slow.
+- **Live demo data is ephemeral.** Render's free tier has no persistent
+  disk, so the live demo's SQLite file resets to the seeded state on every
+  redeploy or restart. `DATABASE_PATH` (see `backend/.env.example`) already
+  supports pointing at a mounted persistent disk — this is a paid-tier
+  Render feature, not a code limitation.
 
 ## Deployment
 
-Not deployed as part of this repo — see `DECISIONS.md` for why Vercel +
-Render were chosen. Steps to deploy it yourself are below.
+See `DECISIONS.md` for why Vercel + Render were chosen. Steps below match
+what was actually deployed.
 
 ### Deploy the backend to Render
 
@@ -192,20 +206,18 @@ Render were chosen. Steps to deploy it yourself are below.
 2. In Render, **New → Web Service**, connect the repo, set **Root
    Directory** to `backend`.
 3. **Build Command:** `pip install -r requirements.txt`
-4. **Start Command:** leave it to use the `Procfile`, or set explicitly:
-   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-5. Add a **persistent disk** (Render → the service → Disks), mount path
-   e.g. `/var/data`.
-6. Set environment variables on the service:
+4. **Start Command:** `python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   — Render's free tier has no shell access and no pre-deploy command
+   step, so seeding runs on every boot ahead of the server; this is safe
+   because `python -m app.seed` is idempotent (see `backend/app/seed.py`).
+5. Set environment variables on the service:
    - `JWT_SECRET_KEY` — a long random string
-   - `DATABASE_PATH` — `/var/data/route53.db` (matching the disk mount path)
    - `ENVIRONMENT` — `production` (required: the frontend and backend are
      on different domains, so the session cookie must be
      `SameSite=None; Secure`, which this flag turns on — see `DECISIONS.md`)
-   - `CORS_ORIGINS` — the Vercel URL from the next section (add it after
-     step 2 below, then redeploy)
-7. Deploy. Once live, run the seed script once against the deployed DB —
-   easiest via Render's shell for the service: `python -m app.seed`.
+   - `CORS_ORIGINS` — the Vercel URL (deploy the frontend first per the
+     next section, then come back and set this, then redeploy)
+6. Deploy.
 
 ### Deploy the frontend to Vercel
 
@@ -214,10 +226,10 @@ Render were chosen. Steps to deploy it yourself are below.
 2. Framework preset: Next.js (auto-detected).
 3. Set environment variable:
    - `NEXT_PUBLIC_API_URL` — the Render backend's public URL (e.g.
-     `https://route53-clone-api.onrender.com`)
+     `https://aws-route53-clone-7hue.onrender.com`)
 4. Deploy.
 5. Copy the resulting Vercel URL and set it as `CORS_ORIGINS` on the
-   Render backend (step 6 above), then redeploy the backend so it accepts
+   Render backend (step 5 above), then redeploy the backend so it accepts
    requests from the live frontend.
 
 ## Decision log
